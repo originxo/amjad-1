@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL OSTAZ — Renovering & Bygghantverk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2a44;
+    --navy-deep: #08182a;
+    --navy-mid: #163552;
+    --white: #f8f6f2;
+    --gray-light: #e8e4de;
+    --gray-mid: #b8b4ae;
+    --green: #4a9e7a;
+    --green-light: #6abf9a;
+    --green-glow: rgba(74,158,122,0.25);
+    --accent: #c9a96e;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--navy-deep);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--green-light);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(74,158,122,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.4s, height 0.4s, opacity 0.3s;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  /* MOVING GRADIENT BG */
+  .bg-gradient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 30%, rgba(74,158,122,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 70%, rgba(15,42,68,0.9) 0%, transparent 70%);
+    animation: bgPulse 12s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    0% { transform: scale(1) translate(0,0); }
+    100% { transform: scale(1.08) translate(1%,1%); }
+  }
+
+  /* NAVBAR */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 28px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: padding 0.4s ease, background 0.4s ease, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    padding: 16px 60px;
+    background: rgba(8,24,42,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(74,158,122,0.12);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    text-decoration: none;
+    position: relative;
+  }
+  .nav-logo span { color: var(--green-light); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-mid);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--green-light);
+    transition: width 0.35s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    border: 1px solid rgba(74,158,122,0.5);
+    padding: 10px 24px;
+    text-decoration: none;
+    transition: all 0.35s;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+    z-index: -1;
+  }
+  .nav-cta:hover { color: var(--white); border-color: var(--green); }
+  .nav-cta:hover::before { transform: scaleX(1); }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    overflow: hidden;
+    padding: 0 60px;
+    z-index: 1;
+  }
+
+  /* CANVAS ANIMATION */
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0.35;
+    z-index: 0;
+  }
+
+  .hero-left {
+    position: relative;
+    z-index: 2;
+    padding-top: 80px;
+    max-width: 580px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s ease 0.3s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--green-light);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 5.5vw, 5.2rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 1s ease 0.5s forwards;
+    margin-bottom: 28px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--green-light);
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--gray-mid);
+    max-width: 440px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.9s ease 0.7s forwards;
+    margin-bottom: 40px;
+  }
+
+  .hero-bullets {
+    list-style: none;
+    margin-bottom: 52px;
+  }
+  .hero-bullets li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.88rem;
+    color: var(--gray-light);
+    padding: 8px 0;
+    opacity: 0;
+    transform: translateX(-20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .hero-bullets li:last-child { border: none; }
+  .hero-bullets li::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green-light);
+    flex-shrink: 0;
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+  .hero-bullets li:nth-child(1) { animation: slideRight 0.7s ease 0.9s forwards; }
+  .hero-bullets li:nth-child(2) { animation: slideRight 0.7s ease 1.05s forwards; }
+  .hero-bullets li:nth-child(3) { animation: slideRight 0.7s ease 1.2s forwards; }
+  .hero-bullets li:nth-child(4) { animation: slideRight 0.7s ease 1.35s forwards; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--green);
+    color: var(--white);
+    padding: 16px 36px;
+    font-size: 0.82rem;
+    font-family: var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.9s ease 1.5s forwards;
+    transition: transform 0.35s, box-shadow 0.35s;
+  }
+  .btn-primary:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 40px var(--green-glow), 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .btn-primary .arrow {
+    width: 18px; height: 18px;
+    transition: transform 0.3s;
+  }
+  .btn-primary:hover .arrow { transform: translateX(4px); }
+
+  /* RIPPLE */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: scale(0);
+    animation: rippleAnim 0.6s linear;
+    pointer-events: none;
+  }
+  @keyframes rippleAnim {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  .hero-right {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 80px;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 0.8s forwards;
+  }
+  .hero-visual {
+    width: 460px;
+    height: 560px;
+    position: relative;
+  }
+  .hero-img-wrap {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, var(--navy-mid) 0%, rgba(74,158,122,0.15) 60%, var(--navy) 100%);
+    border: 1px solid rgba(74,158,122,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(74,158,122,0.02) 40px,
+      rgba(74,158,122,0.02) 80px
+    );
+  }
+  .hero-stat {
+    position: absolute;
+    background: rgba(8,24,42,0.9);
+    border: 1px solid rgba(74,158,122,0.25);
+    backdrop-filter: blur(12px);
+    padding: 18px 24px;
+  }
+  .hero-stat:nth-child(1) { top: -20px; right: -30px; }
+  .hero-stat:nth-child(2) { bottom: 40px; left: -40px; }
+  .hero-stat .num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1;
+  }
+  .hero-stat .lbl {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-top: 4px;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gray-mid);
+    opacity: 0;
+    animation: fadeIn 1s ease 2s forwards;
+  }
+  .scroll-line {
+    width: 48px; height: 1px;
+    background: var(--gray-mid);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--green-light);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    to { left: 100%; }
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 120px 60px;
+  }
+
+  .section-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--green-light);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+  h2 em { font-style: italic; color: var(--green-light); }
+
+  /* SERVICES */
+  #services { background: var(--navy-deep); }
+  .services-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: end;
+    margin-bottom: 80px;
+  }
+  .services-header p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--gray-mid);
+    max-width: 420px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .service-card {
+    background: rgba(22,53,82,0.4);
+    border: 1px solid rgba(74,158,122,0.1);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: transform 0.45s cubic-bezier(.25,.46,.45,.94),
+                border-color 0.35s,
+                box-shadow 0.45s;
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .service-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(74,158,122,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+  .service-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(74,158,122,0.35);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 40px rgba(74,158,122,0.08);
+  }
+  .service-card:hover::before { opacity: 1; }
+
+  .service-icon {
+    width: 52px; height: 52px;
+    margin-bottom: 28px;
+    position: relative;
+    transition: transform 0.45s cubic-bezier(.25,.46,.45,.94);
+  }
+  .service-card:hover .service-icon { transform: scale(1.15) rotate(5deg); }
+
+  .service-icon svg {
+    width: 100%; height: 100%;
+    stroke: var(--green-light);
+    fill: none;
+    stroke-width: 1.2;
+  }
+
+  .service-num {
+    position: absolute;
+    top: 32px; right: 32px;
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .service-card:hover .service-num { color: rgba(74,158,122,0.08); }
+
+  .service-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 14px;
+    color: var(--white);
+  }
+  .service-card p {
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--gray-mid);
+  }
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.35s, gap 0.35s;
+  }
+  .service-card:hover .service-link { opacity: 1; gap: 12px; }
+
+  /* ABOUT */
+  #about {
+    background: var(--navy);
+    overflow: hidden;
+  }
+  .about-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+  .about-left { position: relative; }
+  .about-left .reveal-left {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .about-left .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .about-desc {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--gray-mid);
+    margin-bottom: 48px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 52px;
+  }
+  .stat-item { text-align: center; }
+  .stat-item .count {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1;
+    display: block;
+  }
+  .stat-item .count span { color: var(--green-light); }
+  .stat-item .label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-mid);
+    margin-top: 8px;
+    display: block;
+  }
+
+  .about-right {
+    position: relative;
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+  }
+  .about-right.visible { opacity: 1; transform: translateX(0); }
+  .about-img {
+    width: 100%;
+    aspect-ratio: 4/5;
+    background: linear-gradient(160deg, var(--navy-mid) 0%, rgba(74,158,122,0.1) 50%, var(--navy-deep) 100%);
+    border: 1px solid rgba(74,158,122,0.18);
+    position: relative;
+  }
+  .about-img-label {
+    position: absolute;
+    bottom: -1px; left: -1px; right: -1px;
+    padding: 24px 28px;
+    background: linear-gradient(transparent, rgba(8,24,42,0.95));
+  }
+  .about-img-label p {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--white);
+  }
+  .about-img-label span {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-light);
+  }
+
+  /* PROCESS */
+  #process { background: var(--navy-deep); }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 80px;
+  }
+  .process-step {
+    padding: 40px 32px;
+    border-top: 2px solid rgba(74,158,122,0.15);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease, border-color 0.35s;
+    cursor: none;
+  }
+  .process-step:hover { border-color: var(--green); }
+  .process-step.visible { opacity: 1; transform: translateY(0); }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--green-light);
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+  .process-step h3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .process-step p {
+    font-size: 0.86rem;
+    line-height: 1.8;
+    color: var(--gray-mid);
+  }
+
+  /* TESTIMONIAL */
+  #testimonial {
+    background: var(--navy);
+    text-align: center;
+  }
+  .testimonial-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .testimonial-inner.visible { opacity: 1; transform: translateY(0); }
+  .quote-mark {
+    font-family: var(--font-display);
+    font-size: 6rem;
+    line-height: 0.5;
+    color: var(--green-light);
+    opacity: 0.4;
+    margin-bottom: 32px;
+    display: block;
+  }
+  blockquote {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--white);
+    margin-bottom: 36px;
+  }
+  .testimonial-author {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green-light);
+  }
+
+  /* CONTACT */
+  #contact { background: var(--navy-deep); }
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .contact-left .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .contact-left .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .contact-left p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--gray-mid);
+    margin-bottom: 40px;
+  }
+  .contact-detail {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .contact-detail .icon {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(74,158,122,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.35s;
+  }
+  .contact-detail:hover .icon {
+    background: rgba(74,158,122,0.15);
+    border-color: var(--green-light);
+  }
+  .contact-detail .icon svg {
+    width: 16px; height: 16px;
+    stroke: var(--green-light);
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .contact-detail .text span {
+    display: block;
+    font-size: 0.73rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-mid);
+    margin-bottom: 2px;
+  }
+  .contact-detail .text strong {
+    font-weight: 400;
+    color: var(--white);
+    font-size: 0.92rem;
+  }
+
+  .contact-form {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+  }
+  .contact-form.visible { opacity: 1; transform: translateX(0); }
+  .form-group { margin-bottom: 20px; }
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(22,53,82,0.4);
+    border: 1px solid rgba(74,158,122,0.15);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    padding: 16px 20px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    resize: none;
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: var(--gray-mid); }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: rgba(74,158,122,0.5);
+    box-shadow: 0 0 0 3px rgba(74,158,122,0.08);
+  }
+  .form-group textarea { height: 130px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy-deep);
+    border-top: 1px solid rgba(74,158,122,0.1);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 40px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  footer.visible { opacity: 1; transform: translateY(0); }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--green-light); }
+  .footer-copy {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--gray-mid);
+    letter-spacing: 0.05em;
+  }
+  .social-links {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+  }
+  .social-link {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(74,158,122,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.35s;
+    position: relative;
+    overflow: hidden;
+  }
+  .social-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    transform: translateY(100%);
+    transition: transform 0.35s;
+  }
+  .social-link:hover::before { transform: translateY(0); }
+  .social-link svg {
+    width: 16px; height: 16px;
+    stroke: var(--gray-mid);
+    fill: none;
+    stroke-width: 1.5;
+    position: relative;
+    z-index: 1;
+    transition: stroke 0.35s;
+  }
+  .social-link:hover svg { stroke: var(--white); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  @keyframes slideRight {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* PARALLAX WRAPPER */
+  .parallax-bg {
+    position: absolute;
+    inset: -20%;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,158,122,0.2) 30%, rgba(74,158,122,0.2) 70%, transparent);
+  }
+
+  @media (max-width: 900px) {
+    #hero, .about-inner, .contact-inner { grid-template-columns: 1fr; }
+    nav { padding: 20px 30px; }
+    nav.scrolled { padding: 14px 30px; }
+    section { padding: 80px 30px; }
+    .services-grid, .process-steps { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    footer { grid-template-columns: 1fr; text-align: center; }
+    .social-links { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="bg-gradient"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">AL <span>OSTAZ</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Tjänster</a></li>
+    <li><a href="#about">Om oss</a></li>
+    
+  </ul>
+  <a href="#contact" class="nav-cta">Kontakta oss</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="hero-left">
+    <div class="hero-tag">Eskilstuna, Sverige</div>
+    <h1>Hantverk<br>för <em>framtiden</em></h1>
+    <p class="hero-desc">Vi förvandlar dina utrymmen med precision, kvalitet och nordisk estetik. Varje projekt utförs med omsorg, funktion och hållbara resultat i fokus.</p>
+    <ul class="hero-bullets">
+      <li>Renovering, Badrumsrenovering</li>
+      <li>Flyttstädning, Hemstädning</li>
+      <li>Golv & plattsättning, Dusch & bad installation</li>
+      <li>Altanbygge & altanrenovering, VVS-arbeten, Elarbeten</li>
+      
+      
+    </ul>
+    <a href="#contact" class="btn-primary" id="cta-btn">
+      Kontakta oss
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-img-wrap">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <svg width="200" height="200" viewBox="0 0 200 200" fill="none" style="opacity:0.15">
+            <circle cx="100" cy="100" r="90" stroke="#4a9e7a" stroke-width="0.5"/>
+            <circle cx="100" cy="100" r="70" stroke="#4a9e7a" stroke-width="0.5"/>
+            <circle cx="100" cy="100" r="50" stroke="#4a9e7a" stroke-width="0.5"/>
+            <line x1="10" y1="100" x2="190" y2="100" stroke="#4a9e7a" stroke-width="0.5"/>
+            <line x1="100" y1="10" x2="100" y2="190" stroke="#4a9e7a" stroke-width="0.5"/>
+            <line x1="36" y1="36" x2="164" y2="164" stroke="#4a9e7a" stroke-width="0.5"/>
+            <line x1="164" y1="36" x2="36" y2="164" stroke="#4a9e7a" stroke-width="0.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hero-stat" style="top:-20px;right:-30px;">
+        <div class="num">15+</div>
+        <div class="lbl">Års erfarenhet</div>
+      </div>
+      <div class="hero-stat" style="bottom:40px;left:-40px;">
+        <div class="num">400+</div>
+        <div class="lbl">Projekt klara</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Scrolla ned
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-tag">Våra tjänster</div>
+      <h2>Allt under<br>ett <em>tak</em></h2>
+    </div>
+    <p>Med gedigen erfarenhet och ett passionerat team levererar vi renoveringstjänster av absolut högsta klass — i tid och inom budget.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 52 52"><path d="M4 48h44M8 48V28l18-20 18 20v20M20 48V36h12v12"/></svg>
+      </div>
+      <h3>Badrumsrenovering</h3>
+      <p>Vi renoverar badrum med fokus på funktion, kvalitet och stilrena lösningar som håller över tid.</p>
+      <a href="#contact" class="service-link">Läs mer →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 52 52"><rect x="4" y="20" width="44" height="28" rx="1"/><path d="M4 20L26 4l22 16"/><path d="M16 48V32h20v16"/></svg>
+      </div>
+      
+      <h3>Hemstädning</h3>
+      <p>Flexibel och noggrann hemstädning anpassad efter dina behov för en ren och trivsam vardag.</p>
+      <a href="#contact" class="service-link">Läs mer →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 52 52"><rect x="4" y="36" width="44" height="12"/><rect x="4" y="24" width="44" height="12"/><rect x="4" y="12" width="44" height="12"/></svg>
+      </div>
+      <h3>Flyttstädning</h3>
+      <p>Grundlig flyttstädning som uppfyller höga krav och lämnar bostaden redo för nästa steg.</p>
+      <a href="#contact" class="service-link">Läs mer →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 52 52"><rect x="4" y="4" width="44" height="44" rx="1"/><path d="M4 18h44M18 4v44"/></svg>
+      </div>
+      <h3>Golv & plattsättning</h3>
+      <p>Vi lägger golv och sätter plattor med precision för ett hållbart och snyggt resultat i varje rum.</p>
+      <a href="#contact" class="service-link">Läs mer →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 52 52"><path d="M4 48h44M8 48V28M44 48V28M4 28h44M8 28L26 8l18 20"/><path d="M20 28v20M32 28v20"/></svg>
+      </div>
+      <h3>Dusch & bad installation</h3>
+      <p>Professionell installation av dusch, badkar och badrumslösningar med fokus på funktion och säkerhet.</p>
+      <a href="#contact" class="service-link">Läs mer →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="20"/><path d="M26 14v12l8 6"/><circle cx="26" cy="26" r="3" fill="#4a9e7a"/></svg>
+      </div>
+      <h3>Altanbygge & altanrenovering</h3>
+      <p>Vi bygger nya altaner och renoverar befintliga med hållbara material och noggrant utförande.</p>
+      <a href="#contact" class="service-link">Läs mer →</a>
+    </div>
+    <div class="service-card">
+  <h3>VVS-arbeten</h3>
+  <p>Vi utför VVS-arbeten med kvalitet och säkerhet, från installationer till service och reparationer.</p>
+  <a href="#contact" class="service-link">Läs mer →</a>
+</div>
+
+<div class="service-card">
+  <h3>Elarbeten</h3>
+  <p>Säkra och moderna elinstallationer anpassade för hem, fastigheter och framtida behov.</p>
+  <a href="#contact" class="service-link">Läs mer →</a>
+</div>
+
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left">
+      <div class="reveal-left">
+        <div class="section-tag">Om AL OSTAZ</div>
+        <h2>Professionella lösningar<em>för hem</em><br>och fastigheter</h2>
+        <p class="about-desc">Med erfarenhet, yrkesskicklighet och öga för detaljer hjälper vi våra kunder att förverkliga både små och stora projekt. Vi erbjuder helhetslösningar inom renovering, städning, VVS och el, där kvalitet, trygghet och hållbara resultat alltid står i centrum. Vårt mål är att skapa funktionella och välutförda miljöer som du kan känna dig stolt över.</p>
+        <p class="about-desc">Kvalitet, precision och pålitligt arbete i varje detalj.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="count" data-target="15"><span>0</span>+</span>
+          <span class="label">Års erfarenhet</span>
+        </div>
+        <div class="stat-item">
+          <span class="count" data-target="400"><span>0</span>+</span>
+          <span class="label">Projekt</span>
+        </div>
+        <div class="stat-item">
+          <span class="count" data-target="98"><span>0</span>%</span>
+          <span class="label">Nöjda kunder</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-right">
+      <div class="about-img">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <svg width="240" height="240" viewBox="0 0 240 240" fill="none" style="opacity:0.08">
+            <path d="M20 120 Q60 40 120 20 Q180 40 220 120 Q180 200 120 220 Q60 200 20 120Z" stroke="#4a9e7a" stroke-width="0.8" fill="none"/>
+            <path d="M40 120 Q72 60 120 44 Q168 60 200 120 Q168 180 120 196 Q72 180 40 120Z" stroke="#4a9e7a" stroke-width="0.8" fill="none"/>
+            <path d="M60 120 Q84 76 120 64 Q156 76 180 120 Q156 164 120 176 Q84 164 60 120Z" stroke="#4a9e7a" stroke-width="0.8" fill="none"/>
+            <circle cx="120" cy="120" r="20" stroke="#4a9e7a" stroke-width="0.8" fill="none"/>
+          </svg>
+        </div>
+        <div class="about-img-label">
+          <p>"Hantverk med hjärta och precision."</p>
+          <span>— AL OSTAZ grundare</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-tag">Vår process</div>
+  <h2>Enkelt och <em>transparent</em></h2>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-num">01 —</div>
+      <h3>Konsultation</h3>
+      <p>Vi lyssnar på dina behov och visioner. Kostnadsfri genomgång av projektet och möjliga lösningar.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02 —</div>
+      <h3>Offert & Plan</h3>
+      <p>Detaljerad offert med transparent prissättning. Tidslinje och milestones klara innan start.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03 —</div>
+      <h3>Genomförande</h3>
+      <p>Noggrannt utförande av våra erfarna hantverkare. Regelbunden kommunikation under projektets gång.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04 —</div>
+      <h3>Överlämning</h3>
+      <p>Slutbesiktning tillsammans med dig. Vi är nöjda först när du är nöjd — med 2 års garanti.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TESTIMONIAL -->
+<section id="testimonial">
+  <div class="testimonial-inner">
+    <span class="quote-mark">"</span>
+    <blockquote>AL OSTAZ förvandlade vårt hem bortom vad vi vågat drömma om. Professionellt, rent och i tid. Vi rekommenderar dem till alla vi känner.</blockquote>
+    <p class="testimonial-author">Anna & Marcus Lindgren — Stockholm</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <div class="reveal-left">
+        <div class="section-tag">Kontakt</div>
+        <h2>Låt oss bygga<br><em>tillsammans</em></h2>
+        <p>Redo att starta ditt projekt? Kontakta oss idag för en kostnadsfri konsultation. Vi svarar inom 24 timmar.</p>
+        <div class="contact-detail">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.89 7.21 19.79 19.79 0 01.82 2.58 2 2 0 012.81.4h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L7.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          </div>
+          <div class="text">
+            <span>Telefon</span>
+            <strong>+46 73 644 67 73</strong>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div class="text">
+            <span>E-post</span>
+            <strong>info@alostaz.se</strong>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div class="text">
+            <span>Adress</span>
+            <strong>Eskilstuna</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <input type="text" placeholder="Förnamn">
+        <input type="text" placeholder="Efternamn">
+      </div>
+      <div class="form-group">
+        <input type="email" placeholder="E-postadress">
+      </div>
+      <div class="form-group">
+        <input type="tel" placeholder="Telefonnummer">
+      </div>
+      <div class="form-group">
+        <textarea placeholder="Berätta om ditt projekt..."></textarea>
+      </div>
+      <button class="btn-primary" id="submit-btn" style="width:100%;justify-content:center;cursor:none;font-family:var(--font-body)">
+        Skicka meddelande
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-logo">AL <span>OSTAZ</span></div>
+  <p class="footer-copy">© 2025 AL OSTAZ AB — Alla rättigheter förbehållna</p>
+  <div class="social-links">
+    <a href="#" class="social-link">
+      <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+    </a>
+    <a href="#" class="social-link">
+      <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </a>
+    <a href="#" class="social-link">
+      <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+function animRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animRing); }
+animRing();
+document.querySelectorAll('a, button, .service-card, .process-step').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '52px'; ring.style.height = '52px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; ring.style.width = '36px'; ring.style.height = '36px'; });
+});
+
+// HERO CANVAS
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, lines = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+class CurvedLine {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W; this.y = Math.random() * H;
+    this.cx1 = Math.random() * W; this.cy1 = Math.random() * H;
+    this.cx2 = Math.random() * W; this.cy2 = Math.random() * H;
+    this.ex = Math.random() * W; this.ey = Math.random() * H;
+    this.speed = 0.0003 + Math.random() * 0.0004;
+    this.t = 0; this.alpha = 0;
+    this.width = 0.5 + Math.random() * 0.8;
+    this.color = Math.random() > 0.5 ? '74,158,122' : '15,90,150';
+  }
+  draw() {
+    this.t += this.speed;
+    if (this.t > 1) { this.reset(); return; }
+    this.alpha = this.t < 0.1 ? this.t / 0.1 : this.t > 0.8 ? (1 - this.t) / 0.2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.bezierCurveTo(this.cx1, this.cy1, this.cx2, this.cy2, this.ex, this.ey);
+    ctx.strokeStyle = `rgba(${this.color},${this.alpha * 0.6})`;
+    ctx.lineWidth = this.width;
+    ctx.stroke();
+  }
+}
+for (let i = 0; i < 18; i++) { const l = new CurvedLine(); l.t = Math.random(); lines.push(l); }
+function animCanvas() { ctx.clearRect(0, 0, W, H); lines.forEach(l => l.draw()); requestAnimationFrame(animCanvas); }
+animCanvas();
+
+// NAVBAR SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
+
+// RIPPLE
+function addRipple(btn) {
+  btn.addEventListener('click', function(e) {
+    const r = document.createElement('span'); r.className = 'ripple';
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 700);
+  });
+}
+addRipple(document.getElementById('cta-btn'));
+addRipple(document.getElementById('submit-btn'));
+
+// SCROLL ANIMATIONS
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.service-card').forEach((el, i) => {
+  el.style.transitionDelay = (i * 0.1) + 's';
+  observer.observe(el);
+});
+document.querySelectorAll('.process-step').forEach((el, i) => {
+  el.style.transitionDelay = (i * 0.12) + 's';
+  observer.observe(el);
+});
+document.querySelectorAll('.reveal-left, .about-right, .contact-form, .testimonial-inner').forEach(el => observer.observe(el));
+
+const footerObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+footerObserver.observe(document.getElementById('footer'));
+
+// COUNTER ANIMATION
+function animateCount(el, target) {
+  const num = el.querySelector('span');
+  let start = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= target) { start = target; clearInterval(timer); }
+    num.textContent = Math.floor(start);
+  }, 25);
+}
+const statsObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('.count').forEach(el => {
+        const t = parseInt(el.dataset.target);
+        animateCount(el, t);
+      });
+      statsObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const statsEl = document.querySelector('.stats-row');
+if (statsEl) statsObserver.observe(statsEl);
+
+// PARALLAX
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  const canvas = document.getElementById('hero-canvas');
+  if (canvas) canvas.style.transform = `translateY(${sy * 0.3}px)`;
+});
+</script>
+</body>
+</html>
